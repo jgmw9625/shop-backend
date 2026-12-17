@@ -1,7 +1,7 @@
 const authService = require("../services/auth.service");
 
 // POST /api/auth/login
-const login = (req, res, next) => {
+const login = async (req, res, next) => {
   try {
     const { account, password } = req.body;
     if (!account || !password) {
@@ -12,7 +12,7 @@ const login = (req, res, next) => {
       });
     }
 
-    const result = authService.login(account, password);
+    const result = await authService.login(account, password);
     res.json({
       success: true,
       message: "登入成功",
