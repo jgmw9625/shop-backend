@@ -1,20 +1,32 @@
-const users = [
-  { id: 1, name: "王小明", role: "admin" },
-  { id: 2, name: "陳小華", role: "user" },
-];
+const userService = require("../services/user.service");
 
-const getUsers = (req, res) => {
-  res.json({ success: true, data: users });
+// GET /api/users
+const getUsers = async (req, res, next) => {
+  try {
+    const data = await userService.listUsers();
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
 };
 
-const createUser = (req, res) => {
-  const { name, role } = req.body;
-  if (!name) {
-    return res.status(400).json({ success: false, message: "請提供名字" });
+// POST /api/users
+const createUser = async (req, res, next) => {
+  try {
+    const { account, password, name, role } = req.body;
+    if (!account || !password || !name) {
+      return res.status(400).json({
+        success: false,
+        errorCode: 40000,
+        message: "請提供帳號、密碼與名字",
+      });
+    }
+
+    const data = await userService.createUser({ account, password, name, role });
+    res.status(201).json({ success: true, data });
+  } catch (err) {
+    next(err);
   }
-  const newUser = { id: users.length + 1, name, role: role || "user" };
-  users.push(newUser);
-  res.status(201).json({ success: true, data: newUser });
 };
 
 module.exports = { getUsers, createUser };

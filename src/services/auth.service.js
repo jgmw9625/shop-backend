@@ -1,17 +1,15 @@
 const jwt = require("jsonwebtoken");
-
-// 模擬資料庫使用者（實務上會從 SQL 查詢，密碼會用 bcrypt 雜湊）
-const mockUsers = [
-  { id: 1, account: "admin", password: "password123", name: "管理員" },
-];
+const bcrypt = require("bcryptjs");
+const userRepository = require("../repositories/user.repository");
 
 // 1. 驗證帳密並產生 7 天 authToken
-const login = (account, password) => {
-  const user = mockUsers.find(
-    (u) => u.account === account && u.password === password,
-  );
+const login = async (account, password) => {
+  const user = await userRepository.findByAccount(account);
+  const passwordMatched = user
+    ? await bcrypt.compare(password, user.passwordHash)
+    : false;
 
-  if (!user) {
+  if (!passwordMatched) {
     const error = new Error("帳號或密碼錯誤");
     error.status = 401;
     error.errorCode = 90000;
