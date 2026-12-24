@@ -4,6 +4,7 @@ const cors = require("cors");
 const { checkConnection } = require("./src/config/db");
 const authRoutes = require("./src/routes/auth.routes");
 const userRoutes = require("./src/routes/user.routes");
+const eventRoutes = require("./src/routes/event").default;
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -19,6 +20,8 @@ app.use("/api/auth", authRoutes);
 
 // 受保護的業務路由（內部已掛載 verifyAccessToken）
 app.use("/api/users", userRoutes);
+
+app.use("/api/events", eventRoutes);
 
 // 統一錯誤處理 Middleware（確保自訂 errorCode 90001 等能正確回傳）
 app.use((err, req, res, next) => {

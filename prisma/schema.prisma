@@ -21,3 +21,25 @@ enum users_role {
   admin
   user
 }
+
+model Event {
+  id Int      @id         @default(autoincrement()) @db.UnsignedInt
+  title       String      @db.VarChar(300)
+  description String      @db.Text
+  location    String?     @db.VarChar(200)
+  startAt     DateTime    @map("start_at") @db.DateTime(0)
+  endAt       DateTime    @map("end_at") @db.DateTime(0)
+  status      EventStatus @default(UNEXPLAINED)
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt   DateTime    @updatedAt @map("updated_at") @db.Timestamp(0)
+  deletedAt   DateTime?   @map("deleted_at") @db.Timestamp(0)
+
+  @@index([status, startAt])
+  @@map("events")
+}
+
+enum EventStatus {
+  UNEXPLAINED
+  ENABLED
+  DISABLED
+}
