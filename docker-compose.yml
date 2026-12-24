@@ -12,8 +12,6 @@ services:
     volumes:
       # 資料存在 Docker volume，容器刪掉重建資料也還在
       - mysql_data:/var/lib/mysql
-      # 第一次啟動（資料目錄是空的）時，自動執行這個 SQL 建表
-      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
 
 volumes:
   mysql_data:

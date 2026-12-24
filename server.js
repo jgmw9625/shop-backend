@@ -42,7 +42,9 @@ checkConnection()
     // 連不上時 err.message 可能是空的，所以一併印出錯誤代碼
     console.error("MySQL 連線失敗：", err.code || err.message);
     if (err.code === "ECONNREFUSED") {
-      console.error("→ 連不到 MySQL：請確認 MySQL 已安裝並啟動，且 .env 的 DB_HOST、DB_PORT 正確");
+      console.error(
+        "→ 連不到 MySQL：請確認 MySQL 已安裝並啟動，且 .env 的 DB_HOST、DB_PORT 正確",
+      );
     } else if (err.code === "ER_ACCESS_DENIED_ERROR") {
       console.error("→ 帳號或密碼錯誤：請檢查 .env 的 DB_USER、DB_PASSWORD");
     } else if (err.code === "ER_BAD_DB_ERROR") {
