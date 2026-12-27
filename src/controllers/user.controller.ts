@@ -1,7 +1,8 @@
-const userService = require("../services/user.service");
+import userService from "../services/user.service";
+import { Request, Response, NextFunction } from "express";
 
 // GET /api/users
-const getUsers = async (req, res, next) => {
+const getUsers = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const data = await userService.listUsers();
     res.json({ success: true, data });
@@ -11,7 +12,7 @@ const getUsers = async (req, res, next) => {
 };
 
 // POST /api/users
-const createUser = async (req, res, next) => {
+const createUser = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { account, password, name, role } = req.body;
     if (!account || !password || !name) {
@@ -22,7 +23,12 @@ const createUser = async (req, res, next) => {
       });
     }
 
-    const data = await userService.createUser({ account, password, name, role });
+    const data = await userService.createUser({
+      account,
+      password,
+      name,
+      role,
+    });
     res.status(201).json({ success: true, data });
   } catch (err) {
     next(err);

@@ -1,7 +1,8 @@
-const authService = require("../services/auth.service");
+import authService from "../services/auth.service";
+import { Request, Response, NextFunction } from "express";
 
 // POST /api/auth/login
-const login = async (req, res, next) => {
+const login = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { account, password } = req.body;
     if (!account || !password) {
@@ -24,7 +25,7 @@ const login = async (req, res, next) => {
 };
 
 // POST /api/auth/getAccesstoken
-const getAccessToken = (req, res, next) => {
+const getAccessToken = (req: Request, res: Response, next: NextFunction) => {
   try {
     // 支援從 Header (Authorization: Bearer <authToken>) 或 Body 傳入 authToken
     const authHeader = req.headers.authorization;
@@ -52,4 +53,4 @@ const getAccessToken = (req, res, next) => {
   }
 };
 
-module.exports = { login, getAccessToken };
+export { login, getAccessToken };

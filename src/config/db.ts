@@ -1,4 +1,4 @@
-const mysql = require("mysql2/promise");
+import mysql from "mysql2/promise";
 
 // 連線池：所有 DB 存取共用，連線資訊一律來自環境變數
 const pool = mysql.createPool({
@@ -25,4 +25,4 @@ const checkConnection = async () => {
   }
 };
 
-module.exports = { pool, checkConnection };
+export { pool, checkConnection };
