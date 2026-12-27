@@ -5,6 +5,7 @@
     "moduleResolution": "nodenext",
     "strict": true,
     "skipLibCheck": true,
+    "allowJs": true,
     "types": ["node"]
   },
   "include": ["src", "prisma", "scripts"]
