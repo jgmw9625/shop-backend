@@ -1,11 +1,18 @@
-import authService from "../services/auth.service";
+import {
+  login as serviceLogin,
+  refreshAccessToken as serviceRefreshAccessToken,
+} from "../services/auth.service";
 import { Request, Response, NextFunction } from "express";
+import { getAccessTokenHeaders, loginBody } from "../schemas/auth";
+import { BadRequestError } from "../errors/http-error";
+import { parseOrThrow } from "../utils/parse";
 
 // POST /api/auth/login
 const login = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { account, password } = req.body;
-    if (!account || !password) {
+    const parse = parseOrThrow(loginBody, req.body);
+
+    if (!parse.account || !parse.password) {
       return res.status(400).json({
         success: false,
         errorCode: 40000,
@@ -13,7 +20,10 @@ const login = async (req: Request, res: Response, next: NextFunction) => {
       });
     }
 
-    const result = await authService.login(account, password);
+    const result = await serviceLogin({
+      account: parse.account,
+      password: parse.password,
+    });
     res.json({
       success: true,
       message: "登入成功",
@@ -28,7 +38,11 @@ const login = async (req: Request, res: Response, next: NextFunction) => {
 const getAccessToken = (req: Request, res: Response, next: NextFunction) => {
   try {
     // 支援從 Header (Authorization: Bearer <authToken>) 或 Body 傳入 authToken
-    const authHeader = req.headers.authorization;
+    const parse = parseOrThrow(
+      getAccessTokenHeaders,
+      req.headers.authorization,
+    );
+    const authHeader = parse.authorization;
     const tokenFromHeader =
       authHeader && authHeader.startsWith("Bearer ")
         ? authHeader.split(" ")[1]
@@ -43,7 +57,7 @@ const getAccessToken = (req: Request, res: Response, next: NextFunction) => {
       });
     }
 
-    const accessToken = authService.refreshAccessToken(authToken);
+    const accessToken = serviceRefreshAccessToken(authToken);
     res.json({
       success: true,
       accessToken,

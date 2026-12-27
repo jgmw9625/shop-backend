@@ -2,7 +2,6 @@ import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import { PrismaClient } from "../src/generated/prisma/client";
-import { error } from "console";
 
 const adapter = new PrismaMariaDb({
   host: process.env.DB_HOST,

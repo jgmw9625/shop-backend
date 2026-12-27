@@ -55,16 +55,15 @@ const findById = async (params: findByIdParams) => {
   return data;
 };
 
-type CreatAccountParams = Pick<
-  users,
-  "account" | "name" | "password_hash" | "role"
->;
+type CreatAccountParams = Pick<users, "account" | "name" | "role"> & {
+  passwordHash: users["password_hash"];
+};
 const create = async (params: CreatAccountParams) => {
   const data = await prisma.users.create({
     data: {
       account: params.account,
       name: params.name,
-      password_hash: params.password_hash,
+      password_hash: params.passwordHash,
       created_at: new Date(),
     },
   });

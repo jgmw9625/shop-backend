@@ -35,4 +35,4 @@ const createUser = async (req: Request, res: Response, next: NextFunction) => {
   }
 };
 
-module.exports = { getUsers, createUser };
+export { getUsers, createUser };
