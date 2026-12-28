@@ -1,10 +1,13 @@
-require("dotenv").config();
-const express = require("express");
-const cors = require("cors");
-const { checkConnection } = require("./src/config/db");
-const authRoutes = require("./src/routes/auth.routes");
-const userRoutes = require("./src/routes/user.routes");
-const eventRoutes = require("./src/routes/event").default;
+import "dotenv/config";
+
+import express from "express";
+import cors from "cors";
+import { checkConnection } from "./src/lib/prisma";
+import authRoutes from "./src/routes/auth.routes";
+import userRoutes from "./src/routes/user.routes";
+import eventRoutes from "./src/routes/event";
+import type { Request, Response, NextFunction } from "express";
+import { HttpError } from "./src/errors/http-error";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -24,7 +27,7 @@ app.use("/api/users", userRoutes);
 app.use("/api/events", eventRoutes);
 
 // 統一錯誤處理 Middleware（確保自訂 errorCode 90001 等能正確回傳）
-app.use((err, req, res, next) => {
+app.use((err: HttpError, req: Request, res: Response, next: NextFunction) => {
   const status = err.status || 500;
   res.status(status).json({
     success: false,
@@ -43,15 +46,9 @@ checkConnection()
   })
   .catch((err) => {
     // 連不上時 err.message 可能是空的，所以一併印出錯誤代碼
-    console.error("MySQL 連線失敗：", err.code || err.message);
-    if (err.code === "ECONNREFUSED") {
-      console.error(
-        "→ 連不到 MySQL：請確認 MySQL 已安裝並啟動，且 .env 的 DB_HOST、DB_PORT 正確",
-      );
-    } else if (err.code === "ER_ACCESS_DENIED_ERROR") {
-      console.error("→ 帳號或密碼錯誤：請檢查 .env 的 DB_USER、DB_PASSWORD");
-    } else if (err.code === "ER_BAD_DB_ERROR") {
-      console.error("→ 資料庫不存在：請先執行 sql/schema.sql 建立 shop 資料庫");
-    }
+    console.error("資料庫連線失敗：", err);
+    console.error(
+      "→ 請確認：1) MySQL 已啟動（docker compose up -d） 2) .env 的 DB_* 設定正確 3) 已執行 pnpm db:migrate",
+    );
     process.exit(1);
   });

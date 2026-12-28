@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 import { findAll, create } from "../repositories/user.repository";
 import { BadRequestError, ConflictError } from "../errors/http-error";
-import { users } from "../generated/prisma/client";
+import { users, Prisma } from "../generated/prisma/client";
 
 const ROLES = ["admin", "user"];
 
@@ -31,10 +31,8 @@ const createUser = async (query: CreateUserQuery) => {
     });
   } catch (error) {
     if (
-      typeof error === "object" &&
-      error !== null &&
-      "code" in error &&
-      error.code === "ER_DUP_ENTRY"
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
     )
       throw new ConflictError("帳號已存在");
     throw error;

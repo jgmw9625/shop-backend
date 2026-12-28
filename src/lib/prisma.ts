@@ -13,3 +13,7 @@ const adapter = new PrismaMariaDb({
 });
 
 export const prisma = new PrismaClient({ adapter });
+
+export const checkConnection = async () => {
+  await prisma.$queryRaw`SELECT 1`;
+};

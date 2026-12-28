@@ -4,7 +4,6 @@ import {
 } from "../services/auth.service";
 import { Request, Response, NextFunction } from "express";
 import { getAccessTokenHeaders, loginBody } from "../schemas/auth";
-import { BadRequestError } from "../errors/http-error";
 import { parseOrThrow } from "../utils/parse";
 
 // POST /api/auth/login
@@ -37,17 +36,12 @@ const login = async (req: Request, res: Response, next: NextFunction) => {
 // POST /api/auth/getAccesstoken
 const getAccessToken = (req: Request, res: Response, next: NextFunction) => {
   try {
-    // 支援從 Header (Authorization: Bearer <authToken>) 或 Body 傳入 authToken
-    const parse = parseOrThrow(
-      getAccessTokenHeaders,
-      req.headers.authorization,
-    );
-    const authHeader = parse.authorization;
-    const tokenFromHeader =
-      authHeader && authHeader.startsWith("Bearer ")
-        ? authHeader.split(" ")[1]
+    // 從 Header (Authorization: Bearer <authToken>)
+    const parse = parseOrThrow(getAccessTokenHeaders, req.headers);
+    const authToken =
+      parse.authorization && parse.authorization.startsWith("Bearer ")
+        ? parse.authorization.split(" ")[1]
         : null;
-    const authToken = tokenFromHeader || req.body?.authToken;
 
     if (!authToken) {
       return res.status(401).json({
@@ -57,7 +51,7 @@ const getAccessToken = (req: Request, res: Response, next: NextFunction) => {
       });
     }
 
-    const accessToken = serviceRefreshAccessToken(authToken);
+    const accessToken = serviceRefreshAccessToken({ authToken });
     res.json({
       success: true,
       accessToken,

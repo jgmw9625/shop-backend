@@ -18,7 +18,7 @@ const login = async (query: LoginQuery) => {
     : false;
 
   if (!passwordMatched) {
-    const error = new UnauthorizedEError("帳號或密碼錯誤", 90000);
+    const error = new UnauthorizedEError("帳號或密碼錯誤", 401, 90000);
 
     throw error;
   }
@@ -46,7 +46,7 @@ const refreshAccessToken = (query: RefreshAccessTokenQuery) => {
     if (!process.env.AUTH_TOKEN_SECRET) throw new Error("無 AUTH_TOKEN_SECRET");
     const decoded = jwt.verify(query.authToken, process.env.AUTH_TOKEN_SECRET);
     if (typeof decoded === "string") {
-      throw new UnauthorizedEError("authToken 無效或已過期", 90001);
+      throw new UnauthorizedEError("authToken 無效或已過期", 401, 90001);
     }
     if (!process.env.ACCESS_TOKEN_SECRET)
       throw new Error("無 ACCESS_TOKEN_SECRET");
@@ -61,7 +61,7 @@ const refreshAccessToken = (query: RefreshAccessTokenQuery) => {
     return accessToken;
   } catch (err) {
     // authToken 無效或超過 7 天過期 -> 噴出 90001
-    const error = new UnauthorizedEError("authToken 無效或已過期", 90001);
+    const error = new UnauthorizedEError("authToken 無效或已過期", 401, 90001);
 
     throw error;
   }

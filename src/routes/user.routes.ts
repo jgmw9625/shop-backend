@@ -9,4 +9,4 @@ const router = express.Router();
 router.get("/", verifyAccessToken, getUsers);
 router.post("/", verifyAccessToken, createUser);
 
-module.exports = router;
+export default router;
