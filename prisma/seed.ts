@@ -11,6 +11,7 @@ const adapter = new PrismaMariaDb({
   database: process.env.DB_NAME,
   connectionLimit: 10,
   allowPublicKeyRetrieval: process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === "true",
+  ssl: process.env.DB_SSL === "true",
 });
 const prisma = new PrismaClient({ adapter });
 
