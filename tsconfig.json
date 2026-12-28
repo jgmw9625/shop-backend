@@ -8,5 +8,5 @@
     "allowJs": true,
     "types": ["node"]
   },
-  "include": ["src", "prisma", "scripts"]
+  "include": ["src", "prisma", "scripts", "server.ts"]
 }

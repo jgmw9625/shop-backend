@@ -1,6 +1,7 @@
-const jwt = require("jsonwebtoken");
+import jwt from "jsonwebtoken";
+import { Request, Response, NextFunction } from "express";
 
-const verifyAccessToken = (req, res, next) => {
+const verifyAccessToken = (req: Request, res: Response, next: NextFunction) => {
   const authHeader = req.headers.authorization;
 
   // 檢查是否有帶 Bearer Token
@@ -13,11 +14,13 @@ const verifyAccessToken = (req, res, next) => {
   }
 
   const accessToken = authHeader.split(" ")[1];
+  const secret = process.env.ACCESS_TOKEN_SECRET;
+  if (!secret) return next(new Error("未設定 ACCESS_TOKEN_SECRET"));
 
   try {
     // 驗證 5 分鐘 accessToken
-    const decoded = jwt.verify(accessToken, process.env.ACCESS_TOKEN_SECRET);
-    req.user = decoded; // 將解碼後的使用者資訊掛載到 req，供後續 API 使用
+    jwt.verify(accessToken, secret);
+
     next();
   } catch (err) {
     // 過期或簽章錯誤 -> 統一回傳 90002
@@ -29,4 +32,4 @@ const verifyAccessToken = (req, res, next) => {
   }
 };
 
-module.exports = { verifyAccessToken };
+export { verifyAccessToken };
