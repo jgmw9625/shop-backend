@@ -10,6 +10,7 @@ const adapter = new PrismaMariaDb({
   connectionLimit: Number(process.env.DB_CONNECTION_LIMIT) || 10,
   connectTimeout: 10 * 1000,
   allowPublicKeyRetrieval: process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === "true",
+  ssl: process.env.DB_SSL === "true",
 });
 
 export const prisma = new PrismaClient({ adapter });
