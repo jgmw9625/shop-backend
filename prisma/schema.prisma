@@ -43,3 +43,20 @@ enum EventStatus {
   ENABLED
   DISABLED
 }
+
+model Goods {
+  id        Int         @id @default(autoincrement()) @db.UnsignedInt
+  name      String      @db.VarChar(200)
+  price     Int         @db.UnsignedInt // 新台幣，整數
+  stock     Int         @db.UnsignedInt
+  status    GoodsStatus @default(DISABLED)
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt DateTime    @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  @@map("goods")
+}
+
+enum GoodsStatus {
+  ENABLED
+  DISABLED
+}

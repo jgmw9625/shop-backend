@@ -6,6 +6,7 @@ import { checkConnection } from "./src/lib/prisma";
 import authRoutes from "./src/routes/auth.routes";
 import userRoutes from "./src/routes/user.routes";
 import eventRoutes from "./src/routes/event";
+import goodsRoutes from "./src/routes/goods";
 import type { Request, Response, NextFunction } from "express";
 import { HttpError } from "./src/errors/http-error";
 
@@ -19,12 +20,14 @@ app.use(express.json());
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok" });
 });
-app.use("/api/auth", authRoutes);
+app.use("/api/admin/auth", authRoutes);
 
 // 受保護的業務路由（內部已掛載 verifyAccessToken）
-app.use("/api/users", userRoutes);
+app.use("/api/admin/users", userRoutes);
 
-app.use("/api/events", eventRoutes);
+app.use("/api/admin/events", eventRoutes);
+
+app.use("/api/admin/goods", goodsRoutes);
 
 // 統一錯誤處理 Middleware（確保自訂 errorCode 90001 等能正確回傳）
 app.use((err: HttpError, req: Request, res: Response, next: NextFunction) => {
