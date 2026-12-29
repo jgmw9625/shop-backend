@@ -2,7 +2,7 @@ import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import { findByAccount } from "../repositories/user.repository";
 import { User } from "../generated/prisma/client";
-import { UnauthorizedEError } from "../errors/http-error";
+import { HttpError, UnauthorizedEError } from "../errors/http-error";
 
 // 1. 驗證帳密並產生 7 天 authToken
 type LoginQuery = {
@@ -60,10 +60,16 @@ const refreshAccessToken = (query: RefreshAccessTokenQuery) => {
 
     return accessToken;
   } catch (err) {
-    // authToken 無效或超過 7 天過期 -> 噴出 90001
-    const error = new UnauthorizedEError("authToken 無效或已過期", 401, 90001);
+    // 自己丟的 HttpError（401、403）原樣往外丟
+    if (err instanceof HttpError) throw err;
 
-    throw error;
+    // authToken 簽章錯誤或超過 7 天過期 -> 90001
+    if (err instanceof jwt.JsonWebTokenError) {
+      throw new UnauthorizedEError("authToken 無效或已過期", 401, 90001);
+    }
+
+    // 其他（資料庫錯誤、沒設定密鑰）不偽裝，交給全域錯誤處理回 500
+    throw err;
   }
 };
 

@@ -7,6 +7,8 @@ import authRoutes from "./src/routes/auth.routes";
 import userRoutes from "./src/routes/user.routes";
 import eventRoutes from "./src/routes/event";
 import goodsRoutes from "./src/routes/goods";
+import adminMemberRoutes from "./src/routes/admin-member";
+import frontRoutes from "./src/routes/front";
 import type { Request, Response, NextFunction } from "express";
 import { HttpError } from "./src/errors/http-error";
 
@@ -28,6 +30,11 @@ app.use("/api/admin/users", userRoutes);
 app.use("/api/admin/events", eventRoutes);
 
 app.use("/api/admin/goods", goodsRoutes);
+
+app.use("/api/admin/members", adminMemberRoutes);
+
+// 前台（會員）：認證路由公開，/me 內部掛載 verifyMemberAccessToken
+app.use("/api/front", frontRoutes);
 
 // 統一錯誤處理 Middleware（確保自訂 errorCode 90001 等能正確回傳）
 app.use((err: HttpError, req: Request, res: Response, next: NextFunction) => {

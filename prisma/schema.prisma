@@ -62,3 +62,46 @@ enum GoodsStatus {
   ENABLED
   DISABLED
 }
+
+model Member {
+  id           Int           @id @default(autoincrement()) @db.UnsignedInt
+  uuid         String        @unique @default(uuid()) @db.Char(36) // 對外識別碼，API 一律用 uuid
+  email        String        @unique @db.VarChar(100) // 存小寫，不可由會員修改
+  passwordHash String        @map("password_hash") @db.VarChar(100)
+  name         String        @db.VarChar(50)
+  phone        String        @db.VarChar(20)
+  status       MemberStatus  @default(ACTIVE)
+  adminNote    String?       @map("admin_note") @db.VarChar(200) // 後台內部備註，絕不回傳給前台
+  lastLoginAt  DateTime?     @map("last_login_at") @db.Timestamp(0)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamp(0)
+  deletedAt    DateTime?     @map("deleted_at") @db.Timestamp(0)
+
+  addresses MemberAddress[]
+
+  @@index([status, createdAt])
+  @@map("members")
+}
+
+enum MemberStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+model MemberAddress {
+  id          Int      @id @default(autoincrement()) @db.UnsignedInt
+  memberId    Int      @map("member_id") @db.UnsignedInt
+  recipient   String   @db.VarChar(50)
+  phone       String   @db.VarChar(20)
+  postalCode  String   @map("postal_code") @db.VarChar(10)
+  city        String   @db.VarChar(30)
+  addressLine String   @map("address_line") @db.VarChar(200)
+  isDefault   Boolean  @default(false) @map("is_default")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  member Member @relation(fields: [memberId], references: [id])
+
+  @@index([memberId])
+  @@map("member_addresses")
+}
