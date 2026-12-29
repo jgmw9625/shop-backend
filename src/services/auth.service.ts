@@ -1,12 +1,12 @@
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import { findByAccount } from "../repositories/user.repository";
-import { users } from "../generated/prisma/client";
+import { User } from "../generated/prisma/client";
 import { UnauthorizedEError } from "../errors/http-error";
 
 // 1. 驗證帳密並產生 7 天 authToken
 type LoginQuery = {
-  account: users["account"];
+  account: User["account"];
   password: string;
 };
 const login = async (query: LoginQuery) => {

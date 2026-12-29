@@ -1,17 +1,17 @@
 import bcrypt from "bcryptjs";
 import { findAll, create } from "../repositories/user.repository";
 import { BadRequestError, ConflictError } from "../errors/http-error";
-import { users, Prisma } from "../generated/prisma/client";
+import { User, Prisma } from "../generated/prisma/client";
 
 const ROLES = ["admin", "user"];
 
 const listUsers = () => findAll();
 
 type CreateUserQuery = {
-  account: users["account"];
+  account: User["account"];
   password: string;
-  name: users["name"];
-  role: users["role"];
+  name: User["name"];
+  role: User["role"];
 };
 const createUser = async (query: CreateUserQuery) => {
   if (!ROLES.includes(query.role)) {

@@ -1,5 +1,5 @@
 import { prisma } from "../lib/prisma";
-import { users } from "../generated/prisma/client";
+import { User } from "../generated/prisma/client";
 
 // 對外公開的欄位（不含 password_hash）
 const publicSelect = {
@@ -15,7 +15,7 @@ type FindByAccountParams = {
 };
 // 登入用：需要 password_hash 才能比對
 const findByAccount = async (params: FindByAccountParams) => {
-  const data = await prisma.users.findUnique({
+  const data = await prisma.user.findUnique({
     where: {
       account: params.account,
     },
@@ -28,7 +28,7 @@ const findByAccount = async (params: FindByAccountParams) => {
 };
 
 const findAll = async () => {
-  const data = await prisma.users.findMany({
+  const data = await prisma.user.findMany({
     select: {
       account: true,
       id: true,
@@ -51,7 +51,7 @@ type findByIdParams = {
   id: number;
 };
 const findById = async (params: findByIdParams) => {
-  const data = await prisma.users.findUnique({
+  const data = await prisma.user.findUnique({
     select: publicSelect,
     where: {
       id: params.id,
@@ -64,11 +64,11 @@ const findById = async (params: findByIdParams) => {
   return { ...rest, createdAt: created_at };
 };
 
-type CreatAccountParams = Pick<users, "account" | "name" | "role"> & {
-  passwordHash: users["password_hash"];
+type CreatAccountParams = Pick<User, "account" | "name" | "role"> & {
+  passwordHash: User["password_hash"];
 };
 const create = async (params: CreatAccountParams) => {
-  const data = await prisma.users.create({
+  const data = await prisma.user.create({
     select: publicSelect,
     data: {
       account: params.account,

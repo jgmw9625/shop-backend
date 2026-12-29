@@ -26,7 +26,7 @@ async function main(): Promise<void> {
 
   const passwordHash = await bcrypt.hash(password, 10);
 
-  const admin = await prisma.users.upsert({
+  const admin = await prisma.user.upsert({
     where: { account },
     update: {},
     create: {
