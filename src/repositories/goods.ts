@@ -1,6 +1,6 @@
 // 處理資料庫對接
 import { prisma } from "../lib/prisma";
-import type { Goods } from "../generated/prisma/client";
+import type { Goods, Prisma } from "../generated/prisma/client";
 
 const publicSelect = {
   id: true,
@@ -48,6 +48,55 @@ export const findGoodsList = async ({
       where,
       select: publicSelect,
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      skip,
+      take,
+    }),
+    prisma.goods.count({ where }),
+  ]);
+
+  return { items, total };
+};
+
+export type FrontGoodsSort = "newest" | "oldest" | "price_asc" | "price_desc";
+
+// 值相同時再依 id 排序，避免換頁時商品重複或漏掉
+const frontOrderBy = {
+  newest: [{ createdAt: "desc" }, { id: "desc" }],
+  oldest: [{ createdAt: "asc" }, { id: "desc" }],
+  price_asc: [{ price: "asc" }, { id: "desc" }],
+  price_desc: [{ price: "desc" }, { id: "desc" }],
+} satisfies Record<FrontGoodsSort, Prisma.GoodsOrderByWithRelationInput[]>;
+
+type FindFrontGoodsListParams = {
+  skip: number;
+  take: number;
+  name?: Goods["name"];
+  sort: FrontGoodsSort;
+};
+// 前台只查上架中的商品
+export const findFrontGoodsList = async ({
+  skip,
+  take,
+  name,
+  sort,
+}: FindFrontGoodsListParams) => {
+  const where = {
+    status: "ENABLED",
+    ...(name && { name: { contains: name } }),
+  } satisfies Prisma.GoodsWhereInput;
+
+  const [items, total] = await Promise.all([
+    prisma.goods.findMany({
+      where,
+      select: {
+        id: true,
+        name: true,
+        price: true,
+        stock: true,
+        imageUrl: true,
+        updatedAt: true,
+      },
+      orderBy: frontOrderBy[sort],
       skip,
       take,
     }),

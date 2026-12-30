@@ -50,6 +50,14 @@ export const listGoodsQuery = z
     "minPrice 不能大於 maxPrice",
   );
 
+// 前台商品列表
+export const listFrontGoodsQuery = z.object({
+  name: name.optional(),
+  sort: z.enum(["newest", "oldest", "price_asc", "price_desc"]).optional(),
+  page: positiveInt.optional(),
+  pageSize: positiveInt.refine((n) => n <= 50, "最大為 50").optional(),
+});
+
 export const postGoodsBody = z.object({
   name,
   price: amount,

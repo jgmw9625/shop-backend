@@ -1,5 +1,5 @@
 // 前台（/api/front）：認證公開，其餘需會員 accessToken
-// 之後新增公開路由（例如商品列表）時，直接加在這裡，不需要登入就不要掛 verifyMemberAccessToken
+// 之後新增公開路由時，直接加在這裡，不需要登入就不要掛 verifyMemberAccessToken
 import { Router } from "express";
 import { verifyMemberAccessToken } from "../middlewares/member-auth";
 import {
@@ -15,6 +15,7 @@ import {
   postAddress,
   putDefaultAddress,
 } from "../controllers/member-address";
+import { getFrontGoodsList } from "../controllers/goods";
 
 const router = Router();
 
@@ -22,6 +23,9 @@ const router = Router();
 router.post("/auth/register", register);
 router.post("/auth/login", login);
 router.post("/auth/getAccesstoken", getAccessToken);
+
+// 公開：商品列表
+router.get("/goods", getFrontGoodsList);
 
 // 會員本人（驗證放在 /me 這一層，不影響之後新增的公開路由）
 const me = Router();

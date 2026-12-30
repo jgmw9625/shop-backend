@@ -4,6 +4,7 @@ import * as goodsService from "../services/goods";
 import {
   adjustStockBody,
   goodsIdParams,
+  listFrontGoodsQuery,
   listGoodsQuery,
   patchGoodsBody,
   postGoodsBody,
@@ -22,6 +23,31 @@ export const getGoodsList = async (
       req.query,
     );
     const data = await goodsService.listGoods({ page, pageSize, ...filter });
+
+    return res.json({ success: true, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getFrontGoodsList = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const {
+      page = 1,
+      pageSize = 12,
+      sort = "newest",
+      name,
+    } = parseOrThrow(listFrontGoodsQuery, req.query);
+    const data = await goodsService.listFrontGoods({
+      page,
+      pageSize,
+      sort,
+      name,
+    });
 
     return res.json({ success: true, data });
   } catch (error) {

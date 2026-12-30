@@ -19,7 +19,34 @@ export const listGoods = ({ page, pageSize, ...filter }: ListGoodsQuery) =>
     ...filter,
   });
 
-const assertGoodsExists = async (id: Goods["id"]) => {
+type ListFrontGoodsQuery = {
+  page: number;
+  pageSize: number;
+  name?: Goods["name"];
+  sort: goodsRepository.FrontGoodsSort;
+};
+export const listFrontGoods = async ({
+  page,
+  pageSize,
+  ...filter
+}: ListFrontGoodsQuery) => {
+  const { items, total } = await goodsRepository.findFrontGoodsList({
+    skip: (page - 1) * pageSize,
+    take: pageSize,
+    ...filter,
+  });
+
+  // 前台只需要知道是否售完，不回傳實際庫存
+  return {
+    items: items.map(({ stock, ...item }) => ({
+      ...item,
+      isSoldOut: stock === 0,
+    })),
+    total,
+  };
+};
+
+const assertGoodsExists =async (id: Goods["id"]) => {
   const item = await goodsRepository.findGoods(id);
   if (!item) throw new NotFoundError("找不到商品");
 };
