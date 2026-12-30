@@ -24,12 +24,13 @@ const assertGoodsExists = async (id: Goods["id"]) => {
   if (!item) throw new NotFoundError("找不到商品");
 };
 
-export const createGoods = (data: Pick<Goods, "name" | "price" | "stock">) =>
-  goodsRepository.createGoods(data);
+export const createGoods = (
+  data: Pick<Goods, "name" | "price" | "stock"> & { imageUrl?: string | null },
+) => goodsRepository.createGoods(data);
 
 export const updateGoods = async (
   id: Goods["id"],
-  data: Pick<Goods, "name" | "price">,
+  data: Pick<Goods, "name" | "price"> & { imageUrl?: Goods["imageUrl"] },
 ) => {
   const result = await goodsRepository.updateGoods(id, data);
   if (result.count === 0) await assertGoodsExists(id);

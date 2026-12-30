@@ -9,6 +9,7 @@ import eventRoutes from "./src/routes/event";
 import goodsRoutes from "./src/routes/goods";
 import adminMemberRoutes from "./src/routes/admin-member";
 import frontRoutes from "./src/routes/front";
+import uploadRoutes from "./src/routes/upload";
 import type { Request, Response, NextFunction } from "express";
 import { HttpError } from "./src/errors/http-error";
 
@@ -30,6 +31,8 @@ app.use("/api/admin/users", userRoutes);
 app.use("/api/admin/events", eventRoutes);
 
 app.use("/api/admin/goods", goodsRoutes);
+
+app.use("/api/admin/uploads", uploadRoutes);
 
 app.use("/api/admin/members", adminMemberRoutes);
 
