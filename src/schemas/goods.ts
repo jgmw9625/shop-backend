@@ -18,6 +18,16 @@ const nonNegativeIntQuery = z
 const name = z.string().trim().min(1, "不能為空白").max(200, "最多 200 字");
 const amount = z.int().min(0, "不能小於 0").max(MAX_INT, "數值過大");
 const status = z.enum(GoodsStatus);
+// 不傳代表不變更，null 代表移除圖片
+const imageUrl = z
+  .string()
+  .max(500, "最多 500 字")
+  .startsWith(
+    `https://res.cloudinary.com/${process.env.CLOUDINARY_CLOUD_NAME}/`,
+    "圖片網址不正確",
+  )
+  .nullable()
+  .optional();
 
 export const goodsIdParams = z.object({ id: positiveInt });
 
@@ -40,10 +50,15 @@ export const listGoodsQuery = z
     "minPrice 不能大於 maxPrice",
   );
 
-export const postGoodsBody = z.object({ name, price: amount, stock: amount });
+export const postGoodsBody = z.object({
+  name,
+  price: amount,
+  stock: amount,
+  imageUrl,
+});
 
 // 編輯不含庫存：庫存只能用增減量調整
-export const patchGoodsBody = z.object({ name, price: amount });
+export const patchGoodsBody = z.object({ name, price: amount, imageUrl });
 
 export const putGoodsStatusBody = z.object({ status });
 

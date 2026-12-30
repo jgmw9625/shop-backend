@@ -8,6 +8,7 @@ const publicSelect = {
   price: true,
   stock: true,
   status: true,
+  imageUrl: true,
   updatedAt: true,
 } as const;
 
@@ -60,12 +61,12 @@ export const findGoods = (id: Goods["id"]) =>
   prisma.goods.findUnique({ where: { id }, select: publicSelect });
 
 export const createGoods = (
-  data: Pick<Goods, "name" | "price" | "stock">,
+  data: Pick<Goods, "name" | "price" | "stock"> & { imageUrl?: string | null },
 ) => prisma.goods.create({ data, select: { id: true } });
 
 export const updateGoods = (
   id: Goods["id"],
-  data: Pick<Goods, "name" | "price">,
+  data: Pick<Goods, "name" | "price"> & { imageUrl?: string | null },
 ) => prisma.goods.updateMany({ where: { id }, data });
 
 // 只有狀態不同才更新，count 為 0 代表不存在或已是目標狀態
