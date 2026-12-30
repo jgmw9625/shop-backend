@@ -26,12 +26,11 @@ const assertGoodsExists = async (id: Goods["id"]) => {
 
 export const createGoods = (
   data: Pick<Goods, "name" | "price" | "stock"> & { imageUrl?: string | null },
-) =>
-  goodsRepository.createGoods(data);
+) => goodsRepository.createGoods(data);
 
 export const updateGoods = async (
   id: Goods["id"],
-  data: Pick<Goods, "name" | "price"> & { imageUrl?: string | null },
+  data: Pick<Goods, "name" | "price"> & { imageUrl?: Goods["imageUrl"] },
 ) => {
   const result = await goodsRepository.updateGoods(id, data);
   if (result.count === 0) await assertGoodsExists(id);
