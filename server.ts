@@ -20,9 +20,13 @@ app.use(cors());
 app.use(express.json());
 
 // 公開路由
-app.get("/api/health", (req, res) => {
+app.get("/api/front/health", (req, res) => {
   res.json({ status: "ok" });
 });
+app.get("/api/admin/health", (req, res) => {
+  res.json({ status: "ok" });
+});
+
 app.use("/api/admin/auth", authRoutes);
 
 // 受保護的業務路由（內部已掛載 verifyAccessToken）
