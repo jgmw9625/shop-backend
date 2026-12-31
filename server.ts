@@ -10,6 +10,7 @@ import goodsRoutes from "./src/routes/goods";
 import adminMemberRoutes from "./src/routes/admin-member";
 import frontRoutes from "./src/routes/front";
 import uploadRoutes from "./src/routes/upload";
+import adminOrderRoutes from "./src/routes/admin-order";
 import type { Request, Response, NextFunction } from "express";
 import { HttpError } from "./src/errors/http-error";
 
@@ -39,6 +40,8 @@ app.use("/api/admin/goods", goodsRoutes);
 app.use("/api/admin/uploads", uploadRoutes);
 
 app.use("/api/admin/members", adminMemberRoutes);
+
+app.use("/api/admin/orders", adminOrderRoutes);
 
 // 前台（會員）：認證路由公開，/me 內部掛載 verifyMemberAccessToken
 app.use("/api/front", frontRoutes);

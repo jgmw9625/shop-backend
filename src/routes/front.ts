@@ -16,6 +16,12 @@ import {
   putDefaultAddress,
 } from "../controllers/member-address";
 import { getFrontGoodsList } from "../controllers/goods";
+import {
+  getMyOrder,
+  getMyOrders,
+  postOrder,
+  putMyOrderCancel,
+} from "../controllers/order";
 
 const router = Router();
 
@@ -42,5 +48,16 @@ me.delete("/addresses/:id", deleteAddress);
 me.put("/addresses/:id/default", putDefaultAddress);
 
 router.use("/me", me);
+
+// 會員訂單（需登入）
+const orders = Router();
+orders.use(verifyMemberAccessToken);
+
+orders.post("/", postOrder);
+orders.get("/", getMyOrders);
+orders.get("/:orderNo", getMyOrder);
+orders.put("/:orderNo/cancel", putMyOrderCancel);
+
+router.use("/orders", orders);
 
 export default router;
