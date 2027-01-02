@@ -56,6 +56,8 @@ model Goods {
   createdAt DateTime    @default(now()) @map("created_at") @db.Timestamp(0)
   updatedAt DateTime    @updatedAt @map("updated_at") @db.Timestamp(0)
 
+  orderItems OrderItem[]
+
   @@map("goods")
 }
 
@@ -79,6 +81,7 @@ model Member {
   deletedAt    DateTime?     @map("deleted_at") @db.Timestamp(0)
 
   addresses MemberAddress[]
+  orders    Order[]
 
   @@index([status, createdAt])
   @@map("members")
@@ -105,4 +108,49 @@ model MemberAddress {
 
   @@index([memberId])
   @@map("member_addresses")
+}
+
+// 到店付款訂單
+model Order {
+  id          Int         @id @default(autoincrement()) @db.UnsignedInt
+  orderNo     String      @unique @map("order_no") @db.VarChar(20) // 對外識別碼
+  memberId    Int         @map("member_id") @db.UnsignedInt
+  status      OrderStatus @default(PENDING)
+  totalAmount Int         @map("total_amount") @db.UnsignedInt
+  pickupName  String      @map("pickup_name") @db.VarChar(50)
+  pickupPhone String      @map("pickup_phone") @db.VarChar(20)
+  note        String?     @db.VarChar(200)
+  completedAt DateTime?   @map("completed_at") @db.Timestamp(0)
+  cancelledAt DateTime?   @map("cancelled_at") @db.Timestamp(0)
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt   DateTime    @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  member Member      @relation(fields: [memberId], references: [id])
+  items  OrderItem[]
+
+  @@index([memberId, createdAt])
+  @@index([status, createdAt])
+  @@map("orders")
+}
+
+enum OrderStatus {
+  PENDING // 待備貨
+  READY // 可取貨
+  COMPLETED // 已取貨付款
+  CANCELLED // 已取消
+}
+
+model OrderItem {
+  id       Int    @id @default(autoincrement()) @db.UnsignedInt
+  orderId  Int    @map("order_id") @db.UnsignedInt
+  goodsId  Int    @map("goods_id") @db.UnsignedInt
+  name     String @db.VarChar(200) // 下單當時的名稱
+  price    Int    @db.UnsignedInt // 下單當時的單價
+  quantity Int    @db.UnsignedInt
+
+  order Order @relation(fields: [orderId], references: [id])
+  goods Goods @relation(fields: [goodsId], references: [id])
+
+  @@unique([orderId, goodsId])
+  @@map("order_items")
 }
